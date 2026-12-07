@@ -4,11 +4,24 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AnimeController;
 use App\Http\Controllers\Api\MangaController;
 use App\Http\Controllers\Api\CollectionController;
+use App\Http\Controllers\Api\AuthController;
 
-// Anime API
+Route::prefix('auth')->group(function () {
+
+    // Public routes
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+
+    // Protected routes
+    Route::middleware('auth:api')->group(function () {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+    });
+});
+
 Route::apiResource('animes', AnimeController::class);
 
-// Manga API
+
 Route::apiResource('mangas', MangaController::class);
 
 Route::get(
@@ -16,7 +29,7 @@ Route::get(
     [CollectionController::class, 'show']
 );
 
-// Anime Collection
+
 Route::post(
     '/members/{user}/animes/{anime}',
     [CollectionController::class, 'addAnime']
