@@ -20,7 +20,8 @@ class StoreAnimeRequest extends FormRequest
             'synopsis' => 'nullable|string',
             'total_episode' => 'required|integer|min:0',
             'release_year' => 'nullable|integer|min:1900|max:2100',
+
+            'file_path' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
         ];
     }
 }
-

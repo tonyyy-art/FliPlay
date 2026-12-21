@@ -13,6 +13,7 @@ class Manga extends Model
         'synopsis',
         'total_chapter',
         'release_year',
+        'file_path',
     ];
 
     public function users(): BelongsToMany

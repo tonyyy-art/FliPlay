@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateAnimeRequest;
 use App\Http\Resources\AnimeResource;
 use App\Models\Anime;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AnimeController extends Controller
 {
@@ -40,7 +41,14 @@ class AnimeController extends Controller
     // POST /api/animes
     public function store(StoreAnimeRequest $request)
     {
-        $anime = Anime::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            $data['file_path'] = $request->file('file_path')
+                ->store('thumbnails/animes', 'public');
+        }
+
+        $anime = Anime::create($data);
 
         return (new AnimeResource($anime))
             ->response()
@@ -52,7 +60,20 @@ class AnimeController extends Controller
         UpdateAnimeRequest $request,
         Anime $anime
     ) {
-        $anime->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            $oldFile = $anime->file_path;
+
+            $data['file_path'] = $request->file('file_path')
+                ->store('thumbnails/animes', 'public');
+
+            if ($oldFile) {
+                Storage::disk('public')->delete($oldFile);
+            }
+        }
+
+        $anime->update($data);
 
         return new AnimeResource($anime);
     }
@@ -60,6 +81,10 @@ class AnimeController extends Controller
     // DELETE /api/animes/{anime}
     public function destroy(Anime $anime)
     {
+        if ($anime->file_path) {
+            Storage::disk('public')->delete($anime->file_path);
+        }
+
         $anime->delete();
 
         return response()->json([

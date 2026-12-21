@@ -16,13 +16,17 @@ class AnimeResource extends JsonResource
             'synopsis' => $this->synopsis,
             'total_episode' => $this->total_episode,
             'release_year' => $this->release_year,
-
+            'file_path' => $this->file_path,
+            'file_url' => $this->file_path
+                ? asset('storage/' . $this->file_path)
+                : null,
             'users' => UserResource::collection(
                 $this->whenLoaded('users')
             ),
 
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+
         ];
     }
 }

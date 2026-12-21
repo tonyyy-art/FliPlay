@@ -11,6 +11,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\Drama;
+use App\Models\Novel;
 
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -57,5 +59,17 @@ class User extends Authenticatable implements JWTSubject
     public function isCreator(): bool
     {
         return $this->role === 'creator';
+    }
+
+    public function dramas()
+    {
+        return $this->belongsToMany(Drama::class)
+            ->withTimestamps();
+    }
+
+    public function novels()
+    {
+        return $this->belongsToMany(Novel::class)
+            ->withTimestamps();
     }
 }

@@ -1,58 +1,794 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FliRest API Documentation
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dokumentasi endpoint REST API untuk backend **FliRest** berbasis Laravel. Dokumentasi ini mengikuti implementasi pada `routes/api.php`, controller, Form Request, dan API Resource yang tersedia pada arsip project.
 
-## About Laravel
+> **Catatan cakupan:** Arsip project yang diperiksa saat dokumentasi ini dibuat berisi endpoint Authentication, Anime, Manga, dan Collection. Endpoint Drama dan Novel belum terdapat pada `routes/api.php` maupun controller dalam arsip tersebut. Karena itu, Drama dan Novel tidak dicantumkan sebagai endpoint aktif agar dokumentasi tidak menyesatkan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Informasi Umum
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Item | Keterangan |
+|---|---|
+| Framework | Laravel |
+| Base URL lokal | `http://127.0.0.1:8000/api` |
+| Format request | JSON atau multipart/form-data untuk upload gambar |
+| Format response | JSON |
+| Autentikasi | Bearer Token (guard `auth:api`) |
+| Role Creator | Mengelola Anime dan Manga |
+| Role User | Mengelola koleksi Anime dan Manga |
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Jalankan server lokal:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Base URL yang digunakan pada contoh:
 
-## Contributing
+```text
+http://127.0.0.1:8000/api
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 2. Header Request
 
-## Code of Conduct
+### Endpoint publik
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```http
+Accept: application/json
+Content-Type: application/json
+```
 
-## Security Vulnerabilities
+### Endpoint yang membutuhkan autentikasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```http
+Accept: application/json
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Content-Type: application/json
+```
 
-## License
+Untuk request yang mengunggah gambar, gunakan `multipart/form-data`. Postman akan mengatur `Content-Type` beserta boundary secara otomatis.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## 3. Ringkasan Endpoint
+
+### Authentication
+
+| Method | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| POST | `/auth/register` | Publik | Registrasi akun |
+| POST | `/auth/login` | Publik | Login dan memperoleh token |
+| GET | `/auth/me` | Login | Melihat akun yang sedang login |
+| POST | `/auth/logout` | Login | Logout dan menginvalidasi token |
+
+### Anime
+
+| Method | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| GET | `/animes` | Publik | Daftar Anime |
+| GET | `/animes/{anime}` | Publik | Detail Anime |
+| POST | `/animes` | Creator | Menambahkan Anime |
+| PUT | `/animes/{anime}` | Creator | Memperbarui Anime |
+| PATCH | `/animes/{anime}` | Creator | Memperbarui sebagian data Anime |
+| DELETE | `/animes/{anime}` | Creator | Menghapus Anime |
+
+### Manga
+
+| Method | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| GET | `/mangas` | Publik | Daftar Manga |
+| GET | `/mangas/{manga}` | Publik | Detail Manga |
+| POST | `/mangas` | Creator | Menambahkan Manga |
+| PUT | `/mangas/{manga}` | Creator | Memperbarui Manga |
+| PATCH | `/mangas/{manga}` | Creator | Memperbarui sebagian data Manga |
+| DELETE | `/mangas/{manga}` | Creator | Menghapus Manga |
+
+### Collection
+
+Semua endpoint Collection membutuhkan autentikasi dengan role `user`.
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/members/{user}/collections` | Melihat koleksi seorang member |
+| POST | `/members/{user}/animes/{anime}` | Menambahkan Anime ke koleksi |
+| DELETE | `/members/{user}/animes/{anime}` | Menghapus Anime dari koleksi |
+| POST | `/members/{user}/mangas/{manga}` | Menambahkan Manga ke koleksi |
+| DELETE | `/members/{user}/mangas/{manga}` | Menghapus Manga dari koleksi |
+
+---
+
+## 4. Authentication
+
+### 4.1 Register
+
+Mendaftarkan akun baru. Role akun mengikuti nilai default yang ditetapkan pada model/database, karena endpoint register tidak menerima field `role`.
+
+**Request**
+
+```http
+POST /auth/register
+```
+
+Body JSON:
+
+```json
+{
+  "name": "Nama Pengguna",
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+Validasi:
+- `name`: wajib, string, maksimal 255 karakter.
+- `email`: wajib, format email, harus unik pada tabel `users`.
+- `password`: wajib, string, minimal 8 karakter.
+
+**Response berhasil — HTTP 201**
+
+```json
+{
+  "message": "Register berhasil",
+  "user": {
+    "id": 1,
+    "name": "Nama Pengguna",
+    "email": "user@example.com"
+  },
+  "access_token": "ACCESS_TOKEN",
+  "token_type": "bearer",
+  "expires_in": 3600
+}
+```
+
+Nilai user dan masa berlaku token pada contoh hanya ilustrasi; nilai aktual mengikuti database dan konfigurasi JWT.
+
+### 4.2 Login
+
+Memverifikasi email dan password pengguna.
+
+**Request**
+
+```http
+POST /auth/login
+```
+
+Body JSON:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+**Response berhasil — HTTP 200**
+
+```json
+{
+  "message": "Login berhasil",
+  "user": {
+    "id": 1,
+    "name": "Nama Pengguna",
+    "email": "user@example.com"
+  },
+  "access_token": "ACCESS_TOKEN",
+  "token_type": "bearer",
+  "expires_in": 3600
+}
+```
+
+**Response gagal — HTTP 401**
+
+```json
+{
+  "message": "Email atau password salah"
+}
+```
+
+Simpan `access_token` dan sertakan sebagai Bearer Token pada endpoint yang membutuhkan autentikasi.
+
+### 4.3 Me
+
+Mengambil informasi pengguna yang sedang login.
+
+**Request**
+
+```http
+GET /auth/me
+Authorization: Bearer ACCESS_TOKEN
+```
+
+**Response**
+
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "Nama Pengguna",
+    "email": "user@example.com"
+  }
+}
+```
+
+### 4.4 Logout
+
+Mengakhiri sesi token yang sedang digunakan.
+
+**Request**
+
+```http
+POST /auth/logout
+Authorization: Bearer ACCESS_TOKEN
+```
+
+**Response**
+
+```json
+{
+  "message": "Logout berhasil"
+}
+```
+
+---
+
+## 5. Anime API
+
+### 5.1 Menampilkan daftar Anime
+
+Endpoint publik untuk mengambil semua data Anime. Data diurutkan dari yang terbaru. Pencarian berdasarkan judul dapat dilakukan melalui query parameter `search`.
+
+**Request**
+
+```http
+GET /animes
+GET /animes?search=naruto
+```
+
+**Response — HTTP 200**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "Naruto",
+      "genre": "Action",
+      "synopsis": "Kisah seorang ninja muda.",
+      "total_episode": 220,
+      "release_year": 2002,
+      "file_path": "thumbnails/animes/naruto.jpg",
+      "file_url": "http://127.0.0.1:8000/storage/thumbnails/animes/naruto.jpg",
+      "created_at": "2026-01-01T10:00:00.000000Z",
+      "updated_at": "2026-01-01T10:00:00.000000Z"
+    }
+  ]
+}
+```
+
+Contoh data hanya ilustrasi. Field `users` juga disertakan oleh resource ketika relasi `users` dimuat.
+
+### 5.2 Detail Anime
+
+**Request**
+
+```http
+GET /animes/{anime}
+```
+
+Contoh:
+
+```http
+GET /animes/1
+```
+
+Response berisi satu objek Anime dengan struktur field seperti daftar Anime. Endpoint ini juga memuat relasi pengguna pada field `users`.
+
+### 5.3 Menambahkan Anime
+
+Hanya dapat dilakukan oleh pengguna dengan role `creator`.
+
+**Request**
+
+```http
+POST /animes
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Gunakan `multipart/form-data` jika menyertakan thumbnail.
+
+| Key | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `title` | string | Ya | Judul Anime, unik |
+| `genre` | string | Ya | Genre, maksimal 100 karakter |
+| `synopsis` | string | Tidak | Sinopsis |
+| `total_episode` | integer | Ya | Jumlah episode, minimal 0 |
+| `release_year` | integer | Tidak | Tahun 1900–2100 |
+| `file_path` | file | Tidak | Gambar JPG, JPEG, PNG, atau WEBP; maksimal 10 MB |
+
+Contoh form-data:
+
+```text
+title          = Naruto
+genre          = Action
+synopsis       = Kisah seorang ninja muda.
+total_episode  = 220
+release_year   = 2002
+file_path      = [pilih file gambar]
+```
+
+**Response berhasil — HTTP 201**
+
+Response menggunakan struktur `AnimeResource`, yang memuat data Anime termasuk `file_path` dan `file_url`.
+
+### 5.4 Memperbarui Anime
+
+**Request**
+
+```http
+PUT /animes/{anime}
+```
+
+atau:
+
+```http
+PATCH /animes/{anime}
+```
+
+Contoh:
+
+```http
+PATCH /animes/1
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Field yang dikirim mengikuti aturan validasi saat menambahkan Anime, tetapi seluruh field bersifat opsional pada update. Jika mengirim field, nilainya harus memenuhi aturan validasi. `title` harus tetap unik.
+
+Jika mengunggah `file_path` baru, gambar lama akan dihapus dari public storage dan diganti dengan gambar baru. Untuk upload file pada Postman, gunakan `multipart/form-data`; pada beberapa konfigurasi, gunakan `POST` dengan method override `_method=PUT` jika pengiriman multipart PUT tidak terbaca.
+
+### 5.5 Menghapus Anime
+
+**Request**
+
+```http
+DELETE /animes/{anime}
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+DELETE /animes/1
+```
+
+Endpoint menghapus data Anime dan file thumbnail yang tersimpan jika ada.
+
+**Response**
+
+```json
+{
+  "message": "Anime berhasil dihapus."
+}
+```
+
+---
+
+## 6. Manga API
+
+### 6.1 Menampilkan daftar Manga
+
+**Request**
+
+```http
+GET /mangas
+GET /mangas?search=one piece
+```
+
+Endpoint publik, data diurutkan dari yang terbaru dan dapat difilter berdasarkan judul melalui `search`.
+
+**Response — HTTP 200**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "title": "One Piece",
+      "genre": "Adventure",
+      "synopsis": "Petualangan mencari harta karun legendaris.",
+      "total_chapter": 1100,
+      "release_year": 1997,
+      "file_path": "thumbnails/mangas/one-piece.jpg",
+      "file_url": "http://127.0.0.1:8000/storage/thumbnails/mangas/one-piece.jpg",
+      "created_at": "2026-01-01T10:00:00.000000Z",
+      "updated_at": "2026-01-01T10:00:00.000000Z"
+    }
+  ]
+}
+```
+
+Contoh data hanya ilustrasi. Field `users` disertakan ketika relasi pengguna dimuat.
+
+### 6.2 Detail Manga
+
+**Request**
+
+```http
+GET /mangas/{manga}
+```
+
+Contoh:
+
+```http
+GET /mangas/1
+```
+
+Response menggunakan struktur `MangaResource` dan menyertakan relasi `users`.
+
+### 6.3 Menambahkan Manga
+
+Hanya untuk role `creator`.
+
+**Request**
+
+```http
+POST /mangas
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Gunakan `multipart/form-data` jika menyertakan thumbnail.
+
+| Key | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `title` | string | Ya | Judul Manga, unik |
+| `genre` | string | Ya | Genre, maksimal 100 karakter |
+| `synopsis` | string | Tidak | Sinopsis |
+| `total_chapter` | integer | Ya | Jumlah chapter, minimal 0 |
+| `release_year` | integer | Tidak | Tahun 1900–2100 |
+| `file_path` | file | Tidak | JPG, JPEG, PNG, WEBP; maksimal 10 MB |
+
+Contoh form-data:
+
+```text
+title          = One Piece
+genre          = Adventure
+synopsis       = Petualangan mencari harta karun legendaris.
+total_chapter  = 1100
+release_year   = 1997
+file_path      = [pilih file gambar]
+```
+
+Response berhasil menggunakan struktur `MangaResource` dengan status HTTP 201.
+
+### 6.4 Memperbarui Manga
+
+**Request**
+
+```http
+PUT /mangas/{manga}
+PATCH /mangas/{manga}
+```
+
+Contoh:
+
+```http
+PATCH /mangas/1
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Field update bersifat opsional. Validasi field yang dikirim tetap mengikuti aturan penambahan Manga. Jika thumbnail baru diunggah, thumbnail lama akan dihapus dan diganti.
+
+### 6.5 Menghapus Manga
+
+**Request**
+
+```http
+DELETE /mangas/{manga}
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+DELETE /mangas/1
+```
+
+Data Manga dan thumbnail terkait akan dihapus.
+
+**Response**
+
+```json
+{
+  "message": "Manga berhasil dihapus."
+}
+```
+
+---
+
+## 7. Collection API
+
+Endpoint Collection menggunakan middleware `auth:api` dan `role:user`.
+
+### 7.1 Melihat koleksi member
+
+Mengambil koleksi Anime dan Manga milik member berdasarkan ID user.
+
+**Request**
+
+```http
+GET /members/{user}/collections
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+GET /members/1/collections
+```
+
+**Response**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Nama Pengguna",
+    "animes": [],
+    "mangas": []
+  }
+}
+```
+
+Isi array mengikuti data koleksi yang tersimpan. Bentuk resource mengikuti `UserResource`.
+
+### 7.2 Menambahkan Anime ke koleksi
+
+**Request**
+
+```http
+POST /members/{user}/animes/{anime}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+POST /members/1/animes/2
+```
+
+Tidak membutuhkan body.
+
+**Response berhasil — HTTP 201**
+
+```json
+{
+  "message": "Anime berhasil ditambahkan ke koleksi.",
+  "member_id": 1,
+  "anime_id": 2
+}
+```
+
+Jika Anime sudah ada:
+
+**Response — HTTP 409**
+
+```json
+{
+  "message": "Anime sudah ada di koleksi member."
+}
+```
+
+### 7.3 Menghapus Anime dari koleksi
+
+**Request**
+
+```http
+DELETE /members/{user}/animes/{anime}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+DELETE /members/1/animes/2
+```
+
+**Response berhasil**
+
+```json
+{
+  "message": "Anime berhasil dihapus dari koleksi."
+}
+```
+
+Jika Anime tidak ditemukan dalam koleksi:
+
+**Response — HTTP 404**
+
+```json
+{
+  "message": "Anime tidak ditemukan dalam koleksi member."
+}
+```
+
+### 7.4 Menambahkan Manga ke koleksi
+
+**Request**
+
+```http
+POST /members/{user}/mangas/{manga}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+POST /members/1/mangas/2
+```
+
+Tidak membutuhkan body.
+
+**Response berhasil — HTTP 201**
+
+```json
+{
+  "message": "Manga berhasil ditambahkan ke koleksi.",
+  "member_id": 1,
+  "manga_id": 2
+}
+```
+
+Jika Manga sudah ada:
+
+**Response — HTTP 409**
+
+```json
+{
+  "message": "Manga sudah ada di koleksi member."
+}
+```
+
+### 7.5 Menghapus Manga dari koleksi
+
+**Request**
+
+```http
+DELETE /members/{user}/mangas/{manga}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+DELETE /members/1/mangas/2
+```
+
+**Response berhasil**
+
+```json
+{
+  "message": "Manga berhasil dihapus dari koleksi."
+}
+```
+
+Jika Manga tidak ditemukan dalam koleksi:
+
+**Response — HTTP 404**
+
+```json
+{
+  "message": "Manga tidak ditemukan dalam koleksi member."
+}
+```
+
+---
+
+## 8. Validasi dan HTTP Status Code
+
+| Status | Arti | Kondisi umum |
+|---|---|---|
+| 200 | OK | Request berhasil |
+| 201 | Created | Data berhasil dibuat atau ditambahkan |
+| 401 | Unauthorized | Token tidak valid, tidak ada, atau kredensial login salah |
+| 403 | Forbidden | Pengguna tidak memiliki role yang dibutuhkan |
+| 404 | Not Found | Data atau resource tidak ditemukan |
+| 409 | Conflict | Anime/Manga sudah ada di koleksi |
+| 422 | Unprocessable Entity | Data request tidak lolos validasi |
+
+Contoh response validasi gagal:
+
+```json
+{
+  "message": "Validation error",
+  "errors": {
+    "email": [
+      "The email has already been taken."
+    ]
+  }
+}
+```
+
+Pesan validasi aktual dapat mengikuti bahasa dan konfigurasi Laravel.
+
+---
+
+## 9. Upload dan Penyimpanan Thumbnail
+
+Anime dan Manga menyimpan thumbnail pada public disk Laravel:
+
+```text
+storage/app/public/thumbnails/animes/
+storage/app/public/thumbnails/mangas/
+```
+
+Jalankan perintah berikut agar file dapat diakses melalui URL publik:
+
+```bash
+php artisan storage:link
+```
+
+URL gambar dibentuk melalui field `file_url` pada API Resource:
+
+```text
+http://127.0.0.1:8000/storage/thumbnails/...
+```
+
+Ketentuan gambar:
+- Format: JPG, JPEG, PNG, atau WEBP.
+- Ukuran maksimum: 10 MB.
+- Thumbnail lama dihapus ketika thumbnail baru berhasil diunggah pada proses update.
+- Thumbnail terkait dihapus ketika data Anime atau Manga dihapus melalui endpoint DELETE.
+
+---
+
+## 10. Pengujian Menggunakan Postman
+
+1. Jalankan Laravel dengan `php artisan serve`.
+2. Buat akun melalui `POST /auth/register`.
+3. Login melalui `POST /auth/login`.
+4. Salin `access_token` dari response.
+5. Tambahkan header `Authorization: Bearer ACCESS_TOKEN` untuk endpoint terlindungi.
+6. Uji endpoint publik Anime dan Manga.
+7. Gunakan akun dengan role `creator` untuk menguji CRUD Anime dan Manga.
+8. Gunakan akun dengan role `user` untuk menguji Collection.
+
+Pastikan akun yang digunakan memiliki role yang sesuai. Endpoint register tidak menyediakan pilihan role dalam validasinya; role mengikuti default database/model atau pengaturan aplikasi.
+
+---
+
+## 11. Catatan Implementasi
+
+- Parameter `{anime}`, `{manga}`, dan `{user}` menggunakan implicit route model binding Laravel.
+- Endpoint daftar Anime dan Manga mendukung pencarian judul menggunakan query `search`.
+- Endpoint daftar saat ini mengambil seluruh hasil dan mengurutkan berdasarkan data terbaru; pagination belum diterapkan pada controller.
+- Endpoint Collection saat ini hanya mendukung Anime dan Manga.
+- Endpoint Drama dan Novel belum tersedia pada arsip project yang menjadi dasar dokumentasi ini. Jika fitur tersebut sudah ditambahkan pada source code terbaru, tambahkan route, controller, request validation, resource, dan dokumentasi endpoint terkait.
+- Pastikan konfigurasi autentikasi `auth:api`, middleware `role:creator` dan `role:user`, serta konfigurasi JWT sesuai dengan instalasi project.
+
+---
+
+## 12. Perintah Artisan yang Berguna
+
+```bash
+# Menjalankan server
+php artisan serve
+
+# Menjalankan migration
+php artisan migrate
+
+# Membuat symbolic link storage
+php artisan storage:link
+
+# Melihat seluruh route API
+php artisan route:list --path=api
+
+# Membersihkan cache konfigurasi
+php artisan config:clear
+
+# Membersihkan cache route
+php artisan route:clear
+```
+
+---
+
+**FliRest API** — Dokumentasi endpoint Authentication, Anime, Manga, dan Collection.

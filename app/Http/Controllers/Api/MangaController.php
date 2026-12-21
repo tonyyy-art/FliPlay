@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateMangaRequest;
 use App\Http\Resources\MangaResource;
 use App\Models\Manga;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MangaController extends Controller
 {
@@ -40,7 +41,14 @@ class MangaController extends Controller
     // POST /api/mangas
     public function store(StoreMangaRequest $request)
     {
-        $manga = Manga::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            $data['file_path'] = $request->file('file_path')
+                ->store('thumbnails/mangas', 'public');
+        }
+
+        $manga = Manga::create($data);
 
         return (new MangaResource($manga))
             ->response()
@@ -52,7 +60,20 @@ class MangaController extends Controller
         UpdateMangaRequest $request,
         Manga $manga
     ) {
-        $manga->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            $oldFile = $manga->file_path;
+
+            $data['file_path'] = $request->file('file_path')
+                ->store('thumbnails/mangas', 'public');
+
+            if ($oldFile) {
+                Storage::disk('public')->delete($oldFile);
+            }
+        }
+
+        $manga->update($data);
 
         return new MangaResource($manga);
     }
@@ -60,6 +81,10 @@ class MangaController extends Controller
     // DELETE /api/mangas/{manga}
     public function destroy(Manga $manga)
     {
+        if ($manga->file_path) {
+            Storage::disk('public')->delete($manga->file_path);
+        }
+
         $manga->delete();
 
         return response()->json([

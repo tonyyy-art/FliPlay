@@ -17,6 +17,11 @@ class MangaResource extends JsonResource
             'total_chapter' => $this->total_chapter,
             'release_year' => $this->release_year,
 
+            'file_path' => $this->file_path,
+            'file_url' => $this->file_path
+                ? asset('storage/' . $this->file_path)
+                : null,
+
             'users' => UserResource::collection(
                 $this->whenLoaded('users')
             ),

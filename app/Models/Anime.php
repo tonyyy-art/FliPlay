@@ -13,6 +13,7 @@ class Anime extends Model
         'synopsis',
         'total_episode',
         'release_year',
+        'file_path',
     ];
 
     public function users(): BelongsToMany
@@ -21,4 +22,3 @@ class Anime extends Model
             ->withTimestamps();
     }
 }
-
