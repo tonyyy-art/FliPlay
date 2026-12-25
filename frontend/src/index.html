@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipPlay</title>
+  <link rel="stylesheet" href="./output.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-primarybg text-maintext font-sans antialiased overflow-x-hidden">
+
+  <!-- Overlay mobile -->
+  <div id="overlay" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-sm md:hidden"></div>
+
+  <!-- Side navbar (mobile) -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[80%] -translate-x-full flex-col bg-bgsection border-r border-border/20 p-6 shadow-2xl transition-transform duration-300 md:hidden" aria-label="Navigasi samping">
+    <div class="flex items-center justify-between">
+      <a href="#home" class="text-2xl font-extrabold text-white">Flip<span class="text-actext">Play</span></a>
+      <button id="closeBtn" class="rounded-lg p-2 text-secondtext hover:bg-white/10 hover:text-actext" aria-label="Tutup menu">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <nav class="mt-10 flex flex-col gap-2">
+      <a href="#home" class="side-link flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-secondtext hover:bg-primary/20 hover:text-actext">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home
+      </a>
+      <a href="#features" class="side-link flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-secondtext hover:bg-primary/20 hover:text-actext">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5z"/></svg>Fitur
+      </a>
+      <a href="#content" class="side-link flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-secondtext hover:bg-primary/20 hover:text-actext">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Konten
+      </a>
+      <a href="#contact" class="side-link flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-secondtext hover:bg-primary/20 hover:text-actext">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/></svg>Kontak
+      </a>
+    </nav>
+
+    <div class="mt-10" data-auth-slot="sidebar"></div>
+  </aside>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-border/20 bg-primarybg/90 backdrop-blur-md">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+      <div class="flex items-center gap-3">
+        <button id="menuBtn" class="rounded-lg p-2 text-secondtext hover:bg-white/10 hover:text-actext md:hidden" aria-label="Buka menu" aria-controls="sidebar">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a href="#home" class="text-2xl font-extrabold tracking-wide text-white">Flip<span class="text-actext">Play</span></a>
+      </div>
+
+      <div class="hidden items-center gap-8 md:flex">
+        <a href="#home" class="font-medium text-secondtext transition-colors hover:text-actext">Home</a>
+        <a href="#features" class="font-medium text-secondtext transition-colors hover:text-actext">Fitur</a>
+        <a href="#content" class="font-medium text-secondtext transition-colors hover:text-actext">Konten</a>
+        <a href="#contact" class="font-medium text-secondtext transition-colors hover:text-actext">Kontak</a>
+      </div>
+
+      <div data-auth-slot="header"></div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="home" class="relative overflow-hidden">
+      <div class="pointer-events-none absolute -left-32 top-10 h-72 w-72 rounded-full bg-primary/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-blue-600/20 blur-3xl"></div>
+
+      <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
+        <div class="text-center md:text-left">
+          <p class="mb-4 inline-block rounded-full border border-actext/30 bg-actext/10 px-4 py-1 text-xs font-bold uppercase tracking-widest text-actext">Digital Entertainment Platform</p>
+          <h1 class="text-4xl font-extrabold leading-tight text-white sm:text-5xl lg:text-6xl">
+            Satu Platform,<br>
+            <span class="bg-gradient-to-r from-actext to-teal-400 bg-clip-text text-transparent">Semua Hiburan.</span>
+          </h1>
+          <p class="mx-auto mt-6 max-w-lg text-base leading-relaxed text-secondtext sm:text-lg md:mx-0">
+            Nikmati streaming anime, drama, hingga membaca manga dan light novel dalam satu pengalaman digital tanpa batas bersama FlipPlay.
+          </p>
+          <div class="mt-8 flex flex-col justify-center gap-4 sm:flex-row md:justify-start">
+            <a href="#content" class="rounded-full bg-primary px-8 py-3.5 text-center font-semibold text-white shadow-lg shadow-hover/30 transition-all hover:-translate-y-1 hover:bg-hover">Jelajahi Konten</a>
+            <a href="#features" class="rounded-full border border-border/30 px-8 py-3.5 text-center font-semibold text-gray-200 transition-all hover:bg-border/10 hover:text-cyan-300">Lihat Fitur</a>
+          </div>
+
+          <dl class="mt-10 grid grid-cols-3 gap-4 border-t border-border/10 pt-6 text-center md:text-left">
+            <div><dt class="text-xs uppercase tracking-wide text-mutedtext">Anime</dt><dd class="text-2xl font-extrabold text-white">1K+</dd></div>
+            <div><dt class="text-xs uppercase tracking-wide text-mutedtext">Manga</dt><dd class="text-2xl font-extrabold text-white">5K+</dd></div>
+            <div><dt class="text-xs uppercase tracking-wide text-mutedtext">Pengguna</dt><dd class="text-2xl font-extrabold text-white">50K+</dd></div>
+          </dl>
+        </div>
+
+        <div class="relative">
+          <div class="rounded-3xl bg-gradient-to-br from-hover to-blue-700 p-1 shadow-2xl shadow-teal-900/50 transition-transform duration-500 hover:scale-[1.02]">
+            <div class="relative overflow-hidden rounded-[22px] bg-primarybg">
+              <img src="../assets/hero.jpg" alt="Ilustrasi layar streaming dan buku di atas gelombang laut" class="aspect-[6/3] w-full object-cover">
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primarybg via-primarybg/70 to-transparent p-6 pt-16">
+                <p class="text-xs font-bold tracking-wider text-actext">FEATURED</p>
+                <h2 class="mt-1 text-2xl font-black text-white sm:text-3xl">Watch. Read. Repeat.</h2>
+                <p class="mt-1 text-sm text-secondtext">Dunia hiburan favoritmu, kini dalam genggaman.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="border-y border-border/10 bg-bgsection px-6 py-20 md:py-24">
+      <div class="mx-auto max-w-6xl">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-sm font-bold uppercase tracking-widest text-actext">Fitur</p>
+          <h2 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">Kenapa Memilih FlipPlay?</h2>
+        </div>
+
+        <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="group rounded-2xl border border-border/20 bg-primarybg/60 p-8 shadow-xl transition-all hover:-translate-y-2 hover:border-actext/50">
+            <div class="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-primary/20 text-actext transition-colors group-hover:bg-primary group-hover:text-white">
+              <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path fill="currentColor" stroke="none" d="M10 9.5v5l4.5-2.5z"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-white">Video Streaming</h3>
+            <p class="mt-3 leading-relaxed text-mutedtext">Kualitas HD untuk setiap episode anime dan drama favorit tanpa gangguan.</p>
+          </article>
+
+          <article class="group rounded-2xl border border-border/20 bg-primarybg/60 p-8 shadow-xl transition-all hover:-translate-y-2 hover:border-actext/50">
+            <div class="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300 transition-colors group-hover:bg-teal-500 group-hover:text-white">
+              <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V19.5"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-white">Digital Reading</h3>
+            <p class="mt-3 leading-relaxed text-mutedtext">Koleksi manga dan light novel terlengkap dengan reader interaktif.</p>
+          </article>
+
+          <article class="group rounded-2xl border border-border/20 bg-primarybg/60 p-8 shadow-xl transition-all hover:-translate-y-2 hover:border-actext/50 sm:col-span-2 lg:col-span-1">
+            <div class="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-blue-500/20 text-blue-300 transition-colors group-hover:bg-blue-500 group-hover:text-white">
+              <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 17l8 4 8-4"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-white">All in One</h3>
+            <p class="mt-3 leading-relaxed text-mutedtext">Ekosistem hiburan mulus. Satu akun untuk akses tontonan dan bacaan selamanya.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content -->
+    <section id="content" class="mx-auto max-w-6xl px-6 py-20 md:py-24">
+      <div class="flex flex-col items-center justify-between gap-3 text-center md:flex-row md:text-left">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-widest text-actext">Katalog</p>
+          <h2 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">Explore Content</h2>
+        </div>
+        <p class="max-w-md text-mutedtext">Pilih kategori favoritmu dan mulai menonton atau membaca sekarang.</p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-border/10 bg-card shadow-lg transition-all hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-900/40">
+          <a href="./anime.html">
+            <div class="relative overflow-hidden">
+              <img src="../assets/anime.jpeg" alt="Ilustrasi konten anime" loading="lazy" class="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-110">
+              <span class="absolute left-3 top-3 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white">Video</span>
+            </div>
+            <div class="p-5">
+              <h3 class="text-xl font-bold text-white">Anime</h3>
+              <p class="mt-1 text-sm text-mutedtext">Ribuan episode dari berbagai genre.</p>
+              <p class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-300 group-hover:text-blue-200">Watch Now
+                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </p>
+            </div>
+          </a>
+        </article>
+
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-border/10 bg-card shadow-lg transition-all hover:-translate-y-2 hover:shadow-2xl hover:shadow-teal-900/40">
+          <a href="./drama.html">
+            <div class="relative overflow-hidden">
+              <img src="../assets/drama.jpeg" alt="Ilustrasi konten drama" loading="lazy" class="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-110">
+              <span class="absolute left-3 top-3 rounded-full bg-teal-600 px-3 py-1 text-xs font-semibold text-white">Video</span>
+            </div>
+            <div class="p-5">
+              <h3 class="text-xl font-bold text-white">Drama</h3>
+              <p class="mt-1 text-sm text-mutedtext">Serial drama pilihan, update tiap minggu.</p>
+              <p class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-300 group-hover:text-teal-200">Watch Now
+                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </p>
+            </div>
+          </a>
+        </article>
+
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-border/10 bg-card shadow-lg transition-all hover:-translate-y-2 hover:shadow-2xl hover:shadow-cyan-900/40">
+          <a href="./manga.html">
+            <div class="relative overflow-hidden">
+              <img src="../assets/manga.jpeg" alt="Ilustrasi konten manga" loading="lazy" class="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-110">
+              <span class="absolute left-3 top-3 rounded-full bg-cyan-600 px-3 py-1 text-xs font-semibold text-white">Comic</span>
+            </div>
+            <div class="p-5">
+              <h3 class="text-xl font-bold text-white">Manga</h3>
+              <p class="mt-1 text-sm text-mutedtext">Baca chapter terbaru dengan reader nyaman.</p>
+              <p class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-cyan-300 group-hover:text-cyan-200">Read Now
+                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </p>
+            </div>
+          </a>
+        </article>
+
+        <article class="group cursor-pointer overflow-hidden rounded-2xl border border-border/10 bg-card shadow-lg transition-all hover:-translate-y-2 hover:shadow-2xl hover:shadow-indigo-900/40">
+          <a href="./novel.html">
+            <div class="relative overflow-hidden">
+              <img src="../assets/novel.jpeg" alt="Ilustrasi konten light novel" loading="lazy" class="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-110">
+              <span class="absolute left-3 top-3 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">Book</span>
+            </div>
+
+            <div class="p-5">
+              <h3 class="text-xl font-bold text-white">Light Novel</h3>
+              <p class="mt-1 text-sm text-mutedtext">Cerita panjang yang menemani waktu santaimu.</p>
+              <p class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-indigo-300 group-hover:text-indigo-200">Read Now
+                <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </p>
+            </div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="border-t border-border/10 bg-bgsection px-6 py-20 md:py-24">
+      <div class="mx-auto max-w-2xl">
+        <div class="mb-10 text-center">
+          <p class="text-sm font-bold uppercase tracking-widest text-actext">Kontak</p>
+          <h2 class="mt-2 text-3xl font-extrabold text-white">Hubungi Kami</h2>
+          <p class="mt-3 text-mutedtext">Punya pertanyaan atau masukan? Kami siap membantu.</p>
+        </div>
+
+        <form class="space-y-6 rounded-3xl border border-border/20 bg-primarybg/60 p-6 shadow-2xl sm:p-8">
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+              <label for="name" class="mb-2 block text-sm font-medium text-secondtext">Nama</label>
+              <input id="name" type="text" required placeholder="Nama lengkap"
+                class="w-full rounded-xl border border-gray-700 bg-bgsection p-4 text-white placeholder-gray-500 outline-none transition-colors focus:border-actext focus:ring-1 focus:ring-actext">
+            </div>
+            <div>
+              <label for="email" class="mb-2 block text-sm font-medium text-secondtext">Email</label>
+              <input id="email" type="email" required placeholder="nama@email.com"
+                class="w-full rounded-xl border border-gray-700 bg-bgsection p-4 text-white placeholder-gray-500 outline-none transition-colors focus:border-actext focus:ring-1 focus:ring-actext">
+            </div>
+          </div>
+          <div>
+            <label for="message" class="mb-2 block text-sm font-medium text-secondtext">Pesan</label>
+            <textarea id="message" rows="5" required placeholder="Tulis pesan..."
+              class="w-full resize-none rounded-xl border border-gray-700 bg-bgsection p-4 text-white placeholder-gray-500 outline-none transition-colors focus:border-actext focus:ring-1 focus:ring-actext"></textarea>
+          </div>
+          <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary p-4 font-bold text-white shadow-lg shadow-hover/30 transition-all hover:-translate-y-1 hover:bg-hover">
+            Kirim Pesan
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-border/20 bg-primarybg p-8 text-center text-sm text-mutedtext">
+    <p>2026 FlipPlay. AHMAD FATHONI 202410370110444.</p>
+  </footer>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+  <script src="./home.js"></script>
+</body>
+</html>

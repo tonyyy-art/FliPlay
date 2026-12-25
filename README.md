@@ -1,8 +1,11 @@
+## AHMAD FATHONI
+## 202410370110444
+
 # FliRest API Documentation
 
 Dokumentasi endpoint REST API untuk backend **FliRest** berbasis Laravel. Dokumentasi ini mengikuti implementasi pada `routes/api.php`, controller, Form Request, dan API Resource yang tersedia pada arsip project.
 
-> **Catatan cakupan:** Arsip project yang diperiksa saat dokumentasi ini dibuat berisi endpoint Authentication, Anime, Manga, dan Collection. Endpoint Drama dan Novel belum terdapat pada `routes/api.php` maupun controller dalam arsip tersebut. Karena itu, Drama dan Novel tidak dicantumkan sebagai endpoint aktif agar dokumentasi tidak menyesatkan.
+> **Catatan versi:** Dokumentasi ini menggabungkan API awal pada arsip project dengan modifikasi fitur Drama, Novel, serta penambahan dan penghapusan Drama/Novel pada koleksi member yang dibahas setelahnya. Pastikan route, model, migration, resource, dan controller hasil modifikasi sudah diterapkan pada source code sebelum endpoint diuji.
 
 ---
 
@@ -84,6 +87,26 @@ Untuk request yang mengunggah gambar, gunakan `multipart/form-data`. Postman aka
 | PATCH | `/mangas/{manga}` | Creator | Memperbarui sebagian data Manga |
 | DELETE | `/mangas/{manga}` | Creator | Menghapus Manga |
 
+### Drama
+
+| Method | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| GET | `/dramas` | Publik | Daftar Drama |
+| GET | `/dramas/{drama}` | Publik | Detail Drama |
+| POST | `/dramas` | Creator | Menambahkan Drama |
+| PUT/PATCH | `/dramas/{drama}` | Creator | Memperbarui Drama |
+| DELETE | `/dramas/{drama}` | Creator | Menghapus Drama |
+
+### Novel
+
+| Method | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| GET | `/novels` | Publik | Daftar Novel |
+| GET | `/novels/{novel}` | Publik | Detail Novel |
+| POST | `/novels` | Creator | Menambahkan Novel |
+| PUT/PATCH | `/novels/{novel}` | Creator | Memperbarui Novel |
+| DELETE | `/novels/{novel}` | Creator | Menghapus Novel |
+
 ### Collection
 
 Semua endpoint Collection membutuhkan autentikasi dengan role `user`.
@@ -95,6 +118,10 @@ Semua endpoint Collection membutuhkan autentikasi dengan role `user`.
 | DELETE | `/members/{user}/animes/{anime}` | Menghapus Anime dari koleksi |
 | POST | `/members/{user}/mangas/{manga}` | Menambahkan Manga ke koleksi |
 | DELETE | `/members/{user}/mangas/{manga}` | Menghapus Manga dari koleksi |
+| POST | `/members/{user}/dramas/{drama}` | Menambahkan Drama ke koleksi |
+| DELETE | `/members/{user}/dramas/{drama}` | Menghapus Drama dari koleksi |
+| POST | `/members/{user}/novels/{novel}` | Menambahkan Novel ke koleksi |
+| DELETE | `/members/{user}/novels/{novel}` | Menghapus Novel dari koleksi |
 
 ---
 
@@ -505,7 +532,292 @@ Data Manga dan thumbnail terkait akan dihapus.
 
 ---
 
-## 7. Collection API
+
+---
+
+## 7. Drama API
+
+Endpoint Drama mengikuti pola CRUD Anime dan Manga. Endpoint baca bersifat publik, sedangkan penambahan, perubahan, dan penghapusan hanya untuk role `creator`.
+
+### 7.1 Menampilkan daftar dan detail Drama
+
+```http
+GET /dramas
+GET /dramas?search=judul
+GET /dramas/{drama}
+```
+
+Query `search` digunakan untuk pencarian judul apabila fitur pencarian telah diterapkan pada `DramaController`.
+
+### 7.2 Menambahkan Drama
+
+```http
+POST /dramas
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Gunakan `multipart/form-data` jika mengirim thumbnail.
+
+| Key | Tipe | Keterangan |
+|---|---|---|
+| `title` | string | Judul Drama |
+| `genre` | string | Genre |
+| `synopsis` | string | Sinopsis (opsional) |
+| `total_episode` | integer | Jumlah episode |
+| `country` | string | Negara asal (opsional) |
+| `release_year` | integer | Tahun rilis (opsional) |
+| `file_path` | file | Thumbnail (opsional) |
+
+Contoh form-data:
+
+```text
+title         = Contoh Drama
+genre         = Romance
+synopsis      = Sinopsis drama.
+total_episode = 16
+country       = Korea Selatan
+release_year  = 2025
+file_path     = [pilih file gambar]
+```
+
+### 7.3 Memperbarui dan menghapus Drama
+
+```http
+PUT /dramas/{drama}
+PATCH /dramas/{drama}
+DELETE /dramas/{drama}
+```
+
+Request update menggunakan field yang sama seperti proses tambah. Penghapusan endpoint CRUD menghapus record Drama; perilaku penghapusan thumbnail mengikuti implementasi `DramaController`.
+
+---
+
+## 8. Novel API
+
+### 8.1 Menampilkan daftar dan detail Novel
+
+```http
+GET /novels
+GET /novels?search=judul
+GET /novels/{novel}
+```
+
+### 8.2 Menambahkan Novel
+
+```http
+POST /novels
+Authorization: Bearer CREATOR_ACCESS_TOKEN
+```
+
+Gunakan `multipart/form-data` jika mengirim thumbnail.
+
+| Key | Tipe | Keterangan |
+|---|---|---|
+| `title` | string | Judul Novel |
+| `genre` | string | Genre |
+| `synopsis` | string | Sinopsis (opsional) |
+| `total_chapter` | integer | Jumlah chapter |
+| `author` | string | Nama penulis (opsional) |
+| `release_year` | integer | Tahun terbit (opsional) |
+| `file_path` | file | Thumbnail (opsional) |
+
+Contoh form-data:
+
+```text
+title         = Contoh Novel
+genre         = Fantasy
+synopsis      = Sinopsis novel.
+total_chapter = 30
+author        = Nama Penulis
+release_year  = 2025
+file_path     = [pilih file gambar]
+```
+
+### 8.3 Memperbarui dan menghapus Novel
+
+```http
+PUT /novels/{novel}
+PATCH /novels/{novel}
+DELETE /novels/{novel}
+```
+
+Request update menggunakan field yang sama seperti proses tambah. Perilaku penghapusan thumbnail mengikuti implementasi `NovelController`.
+
+---
+
+## 9. Collection API (Anime, Manga, Drama, Novel)
+
+Endpoint Collection menggunakan middleware `auth:api` dan `role:user`. Operasi remove hanya melepas hubungan pada tabel pivot; data utama Drama atau Novel tidak dihapus dari tabel konten.
+
+### 9.1 Melihat koleksi member
+
+```http
+GET /members/{user}/collections
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Response koleksi setelah penambahan fitur:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "Nama Pengguna",
+    "animes": [],
+    "mangas": [],
+    "dramas": [],
+    "novels": []
+  }
+}
+```
+
+Array akan berisi konten yang sudah ditambahkan oleh member.
+
+### 9.2 Menambahkan Drama ke koleksi
+
+```http
+POST /members/{user}/dramas/{drama}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+POST /members/1/dramas/2
+```
+
+Tidak membutuhkan body.
+
+Response berhasil (HTTP 201):
+
+```json
+{
+  "message": "Drama berhasil ditambahkan ke koleksi.",
+  "member_id": 1,
+  "drama_id": 2
+}
+```
+
+Jika Drama sudah ada di koleksi, API mengembalikan HTTP 409:
+
+```json
+{
+  "message": "Drama sudah ada di koleksi member."
+}
+```
+
+### 9.3 Menghapus Drama dari koleksi
+
+```http
+DELETE /members/{user}/dramas/{drama}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+DELETE /members/1/dramas/2
+```
+
+Response berhasil:
+
+```json
+{
+  "message": "Drama berhasil dihapus dari koleksi.",
+  "member_id": 1,
+  "drama_id": 2
+}
+```
+
+Jika Drama tidak terdaftar di koleksi member, API mengembalikan HTTP 404:
+
+```json
+{
+  "message": "Drama tidak ditemukan dalam koleksi member."
+}
+```
+
+### 9.4 Menambahkan Novel ke koleksi
+
+```http
+POST /members/{user}/novels/{novel}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+POST /members/1/novels/3
+```
+
+Response berhasil (HTTP 201):
+
+```json
+{
+  "message": "Novel berhasil ditambahkan ke koleksi.",
+  "member_id": 1,
+  "novel_id": 3
+}
+```
+
+Jika Novel sudah ada di koleksi, API mengembalikan HTTP 409:
+
+```json
+{
+  "message": "Novel sudah ada di koleksi member."
+}
+```
+
+### 9.5 Menghapus Novel dari koleksi
+
+```http
+DELETE /members/{user}/novels/{novel}
+Authorization: Bearer USER_ACCESS_TOKEN
+```
+
+Contoh:
+
+```http
+DELETE /members/1/novels/3
+```
+
+Response berhasil:
+
+```json
+{
+  "message": "Novel berhasil dihapus dari koleksi.",
+  "member_id": 1,
+  "novel_id": 3
+}
+```
+
+Jika Novel tidak terdaftar di koleksi member, API mengembalikan HTTP 404:
+
+```json
+{
+  "message": "Novel tidak ditemukan dalam koleksi member."
+}
+```
+
+### 9.6 Ringkasan route Collection
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/members/{user}/collections` | Melihat seluruh koleksi |
+| POST | `/members/{user}/animes/{anime}` | Tambah Anime |
+| DELETE | `/members/{user}/animes/{anime}` | Hapus Anime dari koleksi |
+| POST | `/members/{user}/mangas/{manga}` | Tambah Manga |
+| DELETE | `/members/{user}/mangas/{manga}` | Hapus Manga dari koleksi |
+| POST | `/members/{user}/dramas/{drama}` | Tambah Drama |
+| DELETE | `/members/{user}/dramas/{drama}` | Hapus Drama dari koleksi |
+| POST | `/members/{user}/novels/{novel}` | Tambah Novel |
+| DELETE | `/members/{user}/novels/{novel}` | Hapus Novel dari koleksi |
+
+## 10. Collection API (Anime dan Manga awal)
+
+> Bagian ini merupakan dokumentasi detail endpoint Anime dan Manga yang sudah ada pada versi awal. Endpoint Drama dan Novel dijelaskan pada bagian 7–9 di atas.
+
+## 10. Collection API
 
 Endpoint Collection menggunakan middleware `auth:api` dan `role:user`.
 
@@ -683,7 +995,7 @@ Jika Manga tidak ditemukan dalam koleksi:
 
 ---
 
-## 8. Validasi dan HTTP Status Code
+## 11. Validasi dan HTTP Status Code
 
 | Status | Arti | Kondisi umum |
 |---|---|---|
@@ -712,7 +1024,7 @@ Pesan validasi aktual dapat mengikuti bahasa dan konfigurasi Laravel.
 
 ---
 
-## 9. Upload dan Penyimpanan Thumbnail
+## 12. Upload dan Penyimpanan Thumbnail
 
 Anime dan Manga menyimpan thumbnail pada public disk Laravel:
 
@@ -741,7 +1053,7 @@ Ketentuan gambar:
 
 ---
 
-## 10. Pengujian Menggunakan Postman
+## 13. Pengujian Menggunakan Postman
 
 1. Jalankan Laravel dengan `php artisan serve`.
 2. Buat akun melalui `POST /auth/register`.
@@ -756,18 +1068,18 @@ Pastikan akun yang digunakan memiliki role yang sesuai. Endpoint register tidak 
 
 ---
 
-## 11. Catatan Implementasi
+## 14. Catatan Implementasi
 
 - Parameter `{anime}`, `{manga}`, dan `{user}` menggunakan implicit route model binding Laravel.
 - Endpoint daftar Anime dan Manga mendukung pencarian judul menggunakan query `search`.
 - Endpoint daftar saat ini mengambil seluruh hasil dan mengurutkan berdasarkan data terbaru; pagination belum diterapkan pada controller.
-- Endpoint Collection saat ini hanya mendukung Anime dan Manga.
-- Endpoint Drama dan Novel belum tersedia pada arsip project yang menjadi dasar dokumentasi ini. Jika fitur tersebut sudah ditambahkan pada source code terbaru, tambahkan route, controller, request validation, resource, dan dokumentasi endpoint terkait.
+- Collection mendukung relasi Anime, Manga, Drama, dan Novel jika seluruh relasi model serta tabel pivot sudah diterapkan.
+- Pastikan user hanya dapat mengelola koleksinya sendiri. Pada `CollectionController`, bandingkan ID `{user}` dengan ID pengguna terautentikasi sebelum menjalankan attach/detach.
 - Pastikan konfigurasi autentikasi `auth:api`, middleware `role:creator` dan `role:user`, serta konfigurasi JWT sesuai dengan instalasi project.
 
 ---
 
-## 12. Perintah Artisan yang Berguna
+## 15. Perintah Artisan yang Berguna
 
 ```bash
 # Menjalankan server
@@ -791,4 +1103,4 @@ php artisan route:clear
 
 ---
 
-**FliRest API** — Dokumentasi endpoint Authentication, Anime, Manga, dan Collection.
+**FliRest API** — Dokumentasi Authentication, Anime, Manga, Drama, Novel, dan Collection.

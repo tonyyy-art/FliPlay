@@ -69,14 +69,20 @@ Route::middleware(['auth:api', 'role:creator'])
 // ======================================
 // COLLECTION
 // ======================================
+// ======================================
+// COLLECTION
+// ======================================
+
 Route::middleware(['auth:api', 'role:user'])
     ->group(function () {
 
+        // Menampilkan koleksi member
         Route::get(
             '/members/{user}/collections',
             [CollectionController::class, 'show']
         );
 
+        // Anime
         Route::post(
             '/members/{user}/animes/{anime}',
             [CollectionController::class, 'addAnime']
@@ -87,6 +93,7 @@ Route::middleware(['auth:api', 'role:user'])
             [CollectionController::class, 'removeAnime']
         );
 
+        // Manga
         Route::post(
             '/members/{user}/mangas/{manga}',
             [CollectionController::class, 'addManga']
@@ -95,5 +102,28 @@ Route::middleware(['auth:api', 'role:user'])
         Route::delete(
             '/members/{user}/mangas/{manga}',
             [CollectionController::class, 'removeManga']
+        );
+
+        // Drama
+        Route::post(
+            '/members/{user}/dramas/{drama}',
+            [CollectionController::class, 'addDrama']
+        );
+
+        // Novel
+        Route::post(
+            '/members/{user}/novels/{novel}',
+            [CollectionController::class, 'addNovel']
+        );
+
+        // Menghapus Drama
+        Route::delete(
+            '/members/{user}/dramas/{drama}',
+            [CollectionController::class, 'removeDrama']
+        );
+
+        Route::delete(
+            '/members/{user}/novels/{novel}',
+            [CollectionController::class, 'removeNovel']
         );
     });

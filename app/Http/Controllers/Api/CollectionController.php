@@ -7,6 +7,8 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Models\Anime;
 use App\Models\Manga;
+use App\Models\Drama;
+use App\Models\Novel;
 
 class CollectionController extends Controller
 {
@@ -84,5 +86,76 @@ class CollectionController extends Controller
         return response()->json([
             'message' => 'Manga berhasil dihapus dari koleksi.'
         ]);
+    }
+
+    public function addDrama(User $user, Drama $drama)
+    {
+        if ($user->dramas()->whereKey($drama->id)->exists()) {
+            return response()->json([
+                'message' => 'Drama sudah ada di koleksi member.'
+            ], 409);
+        }
+
+        $user->dramas()->attach($drama->id);
+
+        return response()->json([
+            'message' => 'Drama berhasil ditambahkan ke koleksi.',
+            'member_id' => $user->id,
+            'drama_id' => $drama->id
+        ], 201);
+    }
+
+    // POST: Menambahkan novel ke koleksi
+    public function addNovel(User $user, Novel $novel)
+    {
+        if ($user->novels()->whereKey($novel->id)->exists()) {
+            return response()->json([
+                'message' => 'Novel sudah ada di koleksi member.'
+            ], 409);
+        }
+
+        $user->novels()->attach($novel->id);
+
+        return response()->json([
+            'message' => 'Novel berhasil ditambahkan ke koleksi.',
+            'member_id' => $user->id,
+            'novel_id' => $novel->id
+        ], 201);
+    }
+
+    // DELETE: Menghapus drama dari koleksi
+    public function removeDrama(User $user, Drama $drama)
+    {
+        if (!$user->dramas()->whereKey($drama->id)->exists()) {
+            return response()->json([
+                'message' => 'Drama tidak ditemukan dalam koleksi member.'
+            ], 404);
+        }
+
+        $user->dramas()->detach($drama->id);
+
+        return response()->json([
+            'message' => 'Drama berhasil dihapus dari koleksi.',
+            'member_id' => $user->id,
+            'drama_id' => $drama->id
+        ], 200);
+    }
+
+    // DELETE: Menghapus novel dari koleksi
+    public function removeNovel(User $user, Novel $novel)
+    {
+        if (!$user->novels()->whereKey($novel->id)->exists()) {
+            return response()->json([
+                'message' => 'Novel tidak ditemukan dalam koleksi member.'
+            ], 404);
+        }
+
+        $user->novels()->detach($novel->id);
+
+        return response()->json([
+            'message' => 'Novel berhasil dihapus dari koleksi.',
+            'member_id' => $user->id,
+            'novel_id' => $novel->id
+        ], 200);
     }
 }
