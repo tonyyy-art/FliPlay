@@ -104,7 +104,7 @@ Tambahkan `--watch` pada perintah kedua agar CSS dibangun otomatis saat ada peru
 ## Struktur Folder
 
 ```text
-forntend/
+frontend/
 ├── assets/                 # Gambar untuk landing page dan halaman login
 │   ├── anime.jpeg
 │   ├── anime.svg
