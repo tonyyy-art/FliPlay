@@ -1,7 +1,7 @@
 ## AHMAD FATHONI
 ## 202410370110444
 
-# FlipPlay
+# FrontEnd
 
 Website frontend untuk katalog **Anime, Manga, Drama, dan Light Novel**. Data dan autentikasi berasal dari backend Laravel **FliRest**.
 
@@ -104,7 +104,7 @@ Tambahkan `--watch` pada perintah kedua agar CSS dibangun otomatis saat ada peru
 ## Struktur Folder
 
 ```text
-FlipPlay/
+forntend/
 ├── assets/                 # Gambar untuk landing page dan halaman login
 │   ├── anime.jpeg
 │   ├── anime.svg
@@ -161,7 +161,7 @@ Endpoint backend yang dipakai, relatif terhadap `API_BASE_URL`. `{resource}` ada
 
 Respons login dan registrasi diharapkan berisi `access_token` dan `user`.
 
-# FliRest API Documentation
+# BackEnd API
 
 Dokumentasi endpoint REST API untuk backend **FliRest** berbasis Laravel. Dokumentasi ini mengikuti implementasi pada `routes/api.php`, controller, Form Request, dan API Resource yang tersedia pada arsip project.
 
