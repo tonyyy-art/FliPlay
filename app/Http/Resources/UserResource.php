@@ -20,6 +20,12 @@ class UserResource extends JsonResource
             'mangas' => MangaResource::collection(
                 $this->whenLoaded('mangas')
             ),
+            'dramas' => DramaResource::collection(
+                $this->whenLoaded('dramas')
+            ),
+            'novels' => NovelResource::collection(
+                $this->whenLoaded('novels')
+            ),
         ];
     }
 }

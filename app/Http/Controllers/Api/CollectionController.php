@@ -15,7 +15,7 @@ class CollectionController extends Controller
     // GET: Menampilkan koleksi member
     public function show(User $user)
     {
-        $user->load(['animes', 'mangas']);
+        $user->load(['animes', 'mangas', 'dramas', 'novels']);
 
         return new UserResource($user);
     }

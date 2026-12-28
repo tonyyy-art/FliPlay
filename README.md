@@ -1,6 +1,166 @@
 ## AHMAD FATHONI
 ## 202410370110444
 
+# FlipPlay
+
+Website frontend untuk katalog **Anime, Manga, Drama, dan Light Novel**. Data dan autentikasi berasal dari backend Laravel **FliRest**.
+
+Dibuat dengan HTML, JavaScript (ES Modules), Tailwind CSS v4, dan server statis Node.js.
+
+## Cara Menjalankan
+
+### Prasyarat
+
+- [Node.js](https://nodejs.org) versi **20.12 atau lebih baru**
+- Backend **FliRest** sudah berjalan (bawaan: `http://127.0.0.1:8000`)
+
+### Langkah
+
+1. Buka terminal di folder proyek (folder yang berisi `server.js`).
+2. Salin file konfigurasi:
+
+   ```bash
+   # Linux / macOS
+   cp .env.example .env
+
+   # Windows (Command Prompt)
+   copy .env.example .env
+   ```
+
+3. Sesuaikan isi `.env`:
+
+   | Variabel | Wajib | Contoh | Keterangan |
+   |---|---|---|---|
+   | `API_BASE_URL` | Ya | `http://127.0.0.1:8000/api` | URL API Laravel, termasuk port dan `/api` |
+   | `PORT` | Tidak | `5500` | Port website FlipPlay (bawaan `5500`) |
+
+4. Jalankan server (tidak perlu `npm install`):
+
+   ```bash
+   node server.js
+   ```
+
+5. Buka `http://localhost:5500` di browser.
+
+Jalankan lewat `server.js`, bukan dengan membuka file HTML langsung atau memakai Live Server, karena `js/config.js` dibuat oleh server dari isi `.env`. Setelah mengubah `.env`, hentikan server (`Ctrl+C`) lalu jalankan lagi.
+
+### Membangun Ulang CSS (opsional)
+
+File `src/css/output.css` sudah tersedia. Bangun ulang hanya jika mengubah `main.css` atau class Tailwind di HTML/JS:
+
+```bash
+npm install --no-save tailwindcss@4.3.3 @tailwindcss/cli@4.3.3
+npx @tailwindcss/cli -i ./src/css/main.css -o ./src/css/output.css --minify
+```
+
+Tambahkan `--watch` pada perintah kedua agar CSS dibangun otomatis saat ada perubahan.
+
+### Kendala Umum
+
+| Pesan / gejala | Solusi |
+|---|---|
+| `API_BASE_URL belum diisi` | Buat file `.env` dari `.env.example` |
+| `Port 5500 sedang dipakai` | Ganti `PORT` di `.env` |
+| `Tidak dapat terhubung ke server` | Pastikan backend berjalan, `API_BASE_URL` benar, dan CORS Laravel mengizinkan `http://localhost:5500` |
+| Gambar thumbnail tidak muncul | Jalankan `php artisan storage:link` di backend |
+| `npm start` / `npm install` gagal | Proyek belum memiliki `package.json`; gunakan `node server.js` |
+
+## Fitur
+
+### Pengunjung (tanpa login)
+
+- Landing page dengan bagian Hero, Fitur, Konten, dan Kontak
+- Katalog Anime, Manga, Drama, dan Novel
+- Pencarian judul dan filter genre
+- Detail konten (genre, jumlah episode/chapter, tahun rilis, sinopsis)
+- Registrasi dan login, dengan validasi form dan tombol lihat password
+
+### Member (role `user`)
+
+- Dashboard ringkasan jumlah koleksi
+- Tambah dan hapus konten dari koleksi pribadi
+- Halaman **Koleksi Saya** per jenis konten
+- Halaman **Jelajahi** dengan pencarian
+
+### Creator (role `creator`)
+
+- Creator Studio: jumlah konten per kategori dan konten terakhir ditambahkan
+- Tambah, edit, dan hapus Anime, Manga, Drama, dan Novel
+- Pencarian berdasarkan judul atau genre
+- Unggah thumbnail (JPG, JPEG, PNG, WEBP; maks. 10 MB) dengan pratinjau
+
+### Umum
+
+- Tampilan responsif untuk desktop dan mobile
+- Notifikasi (toast), dialog konfirmasi, serta status memuat, kosong, dan gagal
+- Sesi login memakai token Bearer; otomatis kembali ke halaman login jika sesi berakhir
+
+### Belum Berfungsi
+
+- Formulir **Kontak** belum mengirim pesan ke mana pun.
+- Pemutar video dan pembaca manga/novel belum tersedia.
+- Angka statistik di landing page (1K+, 5K+, 50K+) adalah teks statis.
+
+## Struktur Folder
+
+```text
+FlipPlay/
+├── assets/                 # Gambar untuk landing page dan halaman login
+│   ├── anime.jpeg
+│   ├── anime.svg
+│   ├── drama.jpeg
+│   ├── hero.jpg
+│   ├── manga.jpeg
+│   └── novel.jpeg
+├── src/
+│   ├── css/
+│   │   ├── main.css        # Sumber Tailwind: tema warna, font, animasi
+│   │   └── output.css      # Hasil build yang dipakai halaman
+│   ├── js/
+│   │   ├── api.js          # Komunikasi API, sesi login, penentuan role
+│   │   ├── app.js          # Komponen bersama: ikon, toast, modal, kartu
+│   │   ├── auth.js         # Logika login dan registrasi
+│   │   ├── catalog.js      # Halaman katalog publik
+│   │   ├── dashboard.js    # Dashboard member dan creator
+│   │   └── home.js         # Menu samping landing page
+│   ├── index.html          # Landing page
+│   ├── anime.html          # Katalog Anime
+│   ├── manga.html          # Katalog Manga
+│   ├── drama.html          # Katalog Drama
+│   ├── novel.html          # Katalog Novel
+│   ├── login.html
+│   ├── register.html
+│   └── dashboard.html
+├── .env.example            # Contoh konfigurasi
+├── package-lock.json
+└── server.js               # Server statis Node.js
+```
+
+`js/config.js` tidak ada di folder karena dibuat otomatis oleh `server.js`. Server hanya menyajikan isi `src/` dan `assets/`, sehingga `.env` tidak bisa diakses dari browser.
+
+## Catatan Implementasi
+
+Endpoint backend yang dipakai, relatif terhadap `API_BASE_URL`. `{resource}` adalah `animes`, `mangas`, `dramas`, atau `novels`.
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/auth/register` | Daftar (`name`, `email`, `password`) |
+| POST | `/auth/login` | Login (`email`, `password`) |
+| GET | `/auth/me` | Data akun aktif |
+| POST | `/auth/logout` | Keluar |
+| GET | `/{resource}?search=` | Daftar dan pencarian |
+| GET | `/{resource}/{id}` | Detail |
+| POST | `/{resource}` | Tambah (`multipart/form-data`) |
+| POST | `/{resource}/{id}` dengan `_method=PUT` | Edit |
+| DELETE | `/{resource}/{id}` | Hapus |
+| GET | `/members/{userId}/collections` | Lihat koleksi |
+| POST | `/members/{userId}/{resource}/{id}` | Tambah ke koleksi |
+| DELETE | `/members/{userId}/{resource}/{id}` | Hapus dari koleksi |
+
+**Field konten:** `title`, `genre`, `synopsis`, `release_year`, `file_path` (thumbnail), serta `total_episode` (Anime, Drama) atau `total_chapter` (Manga, Novel).
+
+Respons login dan registrasi diharapkan berisi `access_token` dan `user`.
+
 # FliRest API Documentation
 
 Dokumentasi endpoint REST API untuk backend **FliRest** berbasis Laravel. Dokumentasi ini mengikuti implementasi pada `routes/api.php`, controller, Form Request, dan API Resource yang tersedia pada arsip project.
