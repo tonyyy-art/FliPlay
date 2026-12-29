@@ -7,10 +7,26 @@ use App\Http\Controllers\Api\MangaController;
 use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\DramaController;
 use App\Http\Controllers\Api\NovelController;
+use App\Http\Controllers\Api\ShareLinkController;
 
 // ======================================
 // AUTHENTICATION
 // ======================================
+// Menampilkan daftar tautan milik pengguna
+Route::get(
+    '/shares',
+    [ShareLinkController::class, 'index']
+);
+
+Route::middleware(['auth:api', 'role:user'])
+    ->group(function () {
+
+        // Membuat tautan berbagi
+        Route::post(
+            '/shares',
+            [ShareLinkController::class, 'store']
+        );
+    });
 
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);

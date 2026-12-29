@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Drama;
 use App\Models\Novel;
 
@@ -71,5 +72,10 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->belongsToMany(Novel::class)
             ->withTimestamps();
+    }
+
+    public function shareLinks(): HasMany
+    {
+        return $this->hasMany(ShareLink::class);
     }
 }
